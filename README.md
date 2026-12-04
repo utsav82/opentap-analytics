@@ -105,6 +105,7 @@ Events are batched every 2 seconds and flushed when the page is hidden.
 | full key | `GET /v1/analytics/retention?start_event=signup&return_event=login&interval=week&periods=8` |
 
 Lists are cursor-paginated (`limit`, `cursor`). Errors are `{"error":{"code","message"}}`.
+Retention cohorts use each user's first recorded start event in the retained event history.
 
 ### Segment conditions
 
@@ -145,6 +146,11 @@ The API returns `202` once NATS has the event. `WORKER_CONCURRENCY` handlers ing
 so one user's events may be applied out of order (first and last seen stay exact). The worker
 retries database failures with backoff for as long as it takes, and ingestion is idempotent, so
 redeliveries never duplicate events. Events the database rejects as invalid go to the `events.dlq` subject
-after `DLQ_MAX_RETRIES` attempts. Inspect them with `nats stream view EVENTS --subject events.dlq`.
+after `DLQ_MAX_RETRIES` attempts. The worker keeps retrying the original message if publishing
+to the dead-letter subject fails. A full NATS stream rejects new events instead of evicting
+previously accepted events; increase `NATS_MAX_BYTES` or free capacity to resume ingestion.
+Inspect dead-lettered events with `nats stream view EVENTS --subject events.dlq`.
 
 Configuration is documented in [.env.example](.env.example).
+
+OpenTap is licensed under the [MIT License](LICENSE).
