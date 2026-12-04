@@ -109,8 +109,9 @@ func (r *postgresRepository) Retention(ctx context.Context, projectID uuid.UUID,
 	rows, _ := r.pool.Query(ctx, fmt.Sprintf(`
 		WITH cohort AS (
 			SELECT user_id, time_bucket('%[1]s', MIN(timestamp)) AS cohort FROM events
-			WHERE project_id = $1 AND event_name = $2 AND timestamp >= %[2]s
+			WHERE project_id = $1 AND event_name = $2
 			GROUP BY user_id
+			HAVING MIN(timestamp) >= %[2]s
 		),
 		activity AS (
 			SELECT DISTINCT user_id, time_bucket('%[1]s', timestamp) AS bucket FROM events
