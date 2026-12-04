@@ -1,4 +1,4 @@
-module github.com/opentap/opentap
+module github.com/utsav82/opentap-analytics
 
 go 1.23.4
 

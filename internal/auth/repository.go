@@ -13,8 +13,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/opentap/opentap/internal/models"
-	"github.com/opentap/opentap/pkg/cache"
+	"github.com/utsav82/opentap-analytics/internal/models"
+	"github.com/utsav82/opentap-analytics/pkg/cache"
 )
 
 type Repository interface {

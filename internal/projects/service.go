@@ -6,8 +6,8 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
-	"github.com/opentap/opentap/internal/auth"
-	"github.com/opentap/opentap/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/auth"
+	"github.com/utsav82/opentap-analytics/internal/models"
 )
 
 type Service interface {

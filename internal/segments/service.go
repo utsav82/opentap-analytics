@@ -7,8 +7,8 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
-	"github.com/opentap/opentap/internal/models"
-	"github.com/opentap/opentap/pkg/cache"
+	"github.com/utsav82/opentap-analytics/internal/models"
+	"github.com/utsav82/opentap-analytics/pkg/cache"
 )
 
 type SegmentWithCount struct {

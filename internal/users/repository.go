@@ -9,8 +9,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/opentap/opentap/internal/models"
-	"github.com/opentap/opentap/internal/pagination"
+	"github.com/utsav82/opentap-analytics/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/pagination"
 )
 
 const userColumns = `id, project_id, user_id, properties, first_seen, last_seen, event_count, created_at, updated_at`

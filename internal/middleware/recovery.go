@@ -3,7 +3,7 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/opentap/opentap/pkg/response"
+	"github.com/utsav82/opentap-analytics/pkg/response"
 	"github.com/rs/zerolog/log"
 )
 

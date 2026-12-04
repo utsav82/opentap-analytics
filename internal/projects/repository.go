@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/opentap/opentap/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/models"
 )
 
 type Repository interface {

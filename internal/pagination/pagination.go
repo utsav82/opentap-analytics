@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/opentap/opentap/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/models"
 )
 
 const (

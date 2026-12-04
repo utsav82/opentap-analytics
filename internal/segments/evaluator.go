@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/opentap/opentap/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/models"
 )
 
 var comparisons = map[string]string{"eq": "=", "neq": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}

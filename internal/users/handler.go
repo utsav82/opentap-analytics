@@ -6,11 +6,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"github.com/opentap/opentap/internal/auth"
-	"github.com/opentap/opentap/internal/events"
-	"github.com/opentap/opentap/internal/models"
-	"github.com/opentap/opentap/internal/pagination"
-	"github.com/opentap/opentap/pkg/response"
+	"github.com/utsav82/opentap-analytics/internal/auth"
+	"github.com/utsav82/opentap-analytics/internal/events"
+	"github.com/utsav82/opentap-analytics/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/pagination"
+	"github.com/utsav82/opentap-analytics/pkg/response"
 )
 
 type Handler struct {

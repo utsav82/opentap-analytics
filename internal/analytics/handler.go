@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/opentap/opentap/internal/auth"
-	"github.com/opentap/opentap/internal/models"
-	"github.com/opentap/opentap/pkg/response"
+	"github.com/utsav82/opentap-analytics/internal/auth"
+	"github.com/utsav82/opentap-analytics/internal/models"
+	"github.com/utsav82/opentap-analytics/pkg/response"
 )
 
 type Handler struct {

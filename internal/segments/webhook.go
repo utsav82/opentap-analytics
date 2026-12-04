@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/opentap/opentap/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/models"
 )
 
 const (

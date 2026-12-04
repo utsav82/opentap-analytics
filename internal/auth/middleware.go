@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/opentap/opentap/internal/models"
-	"github.com/opentap/opentap/pkg/response"
+	"github.com/utsav82/opentap-analytics/internal/models"
+	"github.com/utsav82/opentap-analytics/pkg/response"
 )
 
 type apiKeyKey struct{}

@@ -15,15 +15,15 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
-	"github.com/opentap/opentap/internal/config"
-	"github.com/opentap/opentap/internal/events"
-	"github.com/opentap/opentap/internal/models"
-	"github.com/opentap/opentap/internal/schemas"
-	"github.com/opentap/opentap/internal/segments"
-	"github.com/opentap/opentap/migrations"
-	"github.com/opentap/opentap/pkg/cache"
-	"github.com/opentap/opentap/pkg/db"
-	"github.com/opentap/opentap/pkg/queue"
+	"github.com/utsav82/opentap-analytics/internal/config"
+	"github.com/utsav82/opentap-analytics/internal/events"
+	"github.com/utsav82/opentap-analytics/internal/models"
+	"github.com/utsav82/opentap-analytics/internal/schemas"
+	"github.com/utsav82/opentap-analytics/internal/segments"
+	"github.com/utsav82/opentap-analytics/migrations"
+	"github.com/utsav82/opentap-analytics/pkg/cache"
+	"github.com/utsav82/opentap-analytics/pkg/db"
+	"github.com/utsav82/opentap-analytics/pkg/queue"
 )
 
 const maxRetryDelay = 30 * time.Second
