@@ -2,8 +2,10 @@ package schemas
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -29,6 +31,13 @@ func NewTracker(repo Repository, cache *cache.RedisClient) *Tracker {
 }
 
 func distinctKey(projectID uuid.UUID, eventName, property string) string {
+	if strings.ContainsAny(eventName, ":") || strings.ContainsAny(property, ":") {
+		// The original colon-separated keys are ambiguous when either name contains
+		// a colon. Keep using them for other names so their HLL counts continue.
+		return fmt.Sprintf("schema:v2:%s:%s:%s", projectID,
+			base64.RawURLEncoding.EncodeToString([]byte(eventName)),
+			base64.RawURLEncoding.EncodeToString([]byte(property)))
+	}
 	return fmt.Sprintf("schema:%s:%s:%s", projectID, eventName, property)
 }
 

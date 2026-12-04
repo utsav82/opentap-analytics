@@ -3,6 +3,7 @@ package schemas
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -39,6 +40,46 @@ type trackerRepository struct {
 
 func (r *trackerRepository) UpsertBatch(_ context.Context, batch []*models.EventSchema) error {
 	return r.upsert(batch)
+}
+
+func TestTrackKeepsColonNamesSeparate(t *testing.T) {
+	project := uuid.New()
+	legacy := fmt.Sprintf("schema:%s:purchase:amount", project)
+	if got := distinctKey(project, "purchase", "amount"); got != legacy {
+		t.Fatalf("ordinary names changed Redis key: %q", got)
+	}
+
+	firstKey := distinctKey(project, "a:b", "c")
+	secondKey := distinctKey(project, "a", "b:c")
+	if firstKey == secondKey || firstKey == fmt.Sprintf("schema:%s:a:b:c", project) {
+		t.Fatalf("colon names still share a Redis key: %q and %q", firstKey, secondKey)
+	}
+
+	saved := make(map[string]models.EventSchema)
+	repo := &trackerRepository{upsert: func(batch []*models.EventSchema) error {
+		for _, schema := range batch {
+			saved[schema.EventName+"/"+schema.PropertyName] = *schema
+		}
+		return nil
+	}}
+	client := redis.NewClient(&redis.Options{})
+	t.Cleanup(func() { client.Close() })
+	client.AddHook(&trackerRedisHook{})
+	tracker := NewTracker(repo, &cache.RedisClient{Client: client})
+	for _, event := range []*models.Event{
+		{ProjectID: project, EventName: "a:b", Properties: map[string]interface{}{"c": 42}},
+		{ProjectID: project, EventName: "a", Properties: map[string]interface{}{"b:c": "value"}},
+	} {
+		if err := tracker.Track(context.Background(), event); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := tracker.Flush(context.Background()); err != nil || got != 2 {
+		t.Fatalf("flush = %d, %v; want two separate schemas", got, err)
+	}
+	if len(saved) != 2 || saved["a:b/c"].PropertyType != "number" || saved["a/b:c"].PropertyType != "string" {
+		t.Fatalf("colliding names were mixed: %+v", saved)
+	}
 }
 
 func TestFlushRetainsFailedBatchAndConcurrentObservations(t *testing.T) {
