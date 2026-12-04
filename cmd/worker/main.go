@@ -126,15 +126,13 @@ func handleMessage(ctx context.Context, cfg *config.Config, natsClient *queue.NA
 	var event models.Event
 	if err := json.Unmarshal(msg.Data, &event); err != nil {
 		log.Error().Err(err).Msg("failed to unmarshal event")
-		sendToDLQ(natsClient, msg, "unmarshal_error", err.Error())
-		msg.Ack()
+		deadLetter(natsClient, msg, "unmarshal_error", err.Error())
 		return
 	}
 
 	if event.UserID == "" || event.EventName == "" {
 		log.Error().Msg("event missing required fields")
-		sendToDLQ(natsClient, msg, "validation_error", "missing required fields")
-		msg.Ack()
+		deadLetter(natsClient, msg, "validation_error", "missing required fields")
 		return
 	}
 
@@ -146,8 +144,7 @@ func handleMessage(ctx context.Context, cfg *config.Config, natsClient *queue.NA
 		log.Error().Err(err).Uint64("attempt", delivered).Msg("failed to ingest event")
 
 		if isPermanent(err) && delivered >= uint64(cfg.DLQMaxRetries) {
-			sendToDLQ(natsClient, msg, "insert_error", err.Error())
-			msg.Ack()
+			deadLetter(natsClient, msg, "insert_error", err.Error())
 			return
 		}
 		msg.NakWithDelay(min(time.Second<<min(delivered, 5), maxRetryDelay))
@@ -172,7 +169,24 @@ func isPermanent(err error) bool {
 	return errors.As(err, &pgErr) && (strings.HasPrefix(pgErr.Code, "22") || strings.HasPrefix(pgErr.Code, "23"))
 }
 
-func sendToDLQ(natsClient *queue.NATSClient, msg *nats.Msg, errCode, errMsg string) {
+type publisher interface {
+	Publish(subject string, data []byte) error
+}
+
+func deadLetter(natsClient *queue.NATSClient, msg *nats.Msg, errCode, errMsg string) {
+	if err := sendToDLQ(natsClient, msg, errCode, errMsg); err != nil {
+		log.Error().Err(err).Msg("failed to publish to DLQ; retaining original event")
+		if nakErr := msg.NakWithDelay(maxRetryDelay); nakErr != nil {
+			log.Error().Err(nakErr).Msg("failed to request event redelivery")
+		}
+		return
+	}
+	if err := msg.Ack(); err != nil {
+		log.Error().Err(err).Msg("failed to acknowledge dead-lettered event")
+	}
+}
+
+func sendToDLQ(natsClient publisher, msg *nats.Msg, errCode, errMsg string) error {
 	dlqData := map[string]interface{}{
 		"original_subject": msg.Subject,
 		"error_code":       errCode,
@@ -180,10 +194,11 @@ func sendToDLQ(natsClient *queue.NATSClient, msg *nats.Msg, errCode, errMsg stri
 		"original_data":    string(msg.Data),
 		"timestamp":        time.Now().UTC(),
 	}
-	data, _ := json.Marshal(dlqData)
-	if err := natsClient.Publish("events.dlq", data); err != nil {
-		log.Error().Err(err).Msg("failed to publish to DLQ")
+	data, err := json.Marshal(dlqData)
+	if err != nil {
+		return err
 	}
+	return natsClient.Publish("events.dlq", data)
 }
 
 func runSchemaFlusher(ctx context.Context, cfg *config.Config, tracker *schemas.Tracker) {
